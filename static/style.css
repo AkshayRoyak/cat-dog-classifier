@@ -1,0 +1,149 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background-color: #f3f1e9;
+    color: #20382c;
+    font-family: Arial, sans-serif;
+}
+
+/* Main card */
+.classifier {
+    width: 100%;
+    max-width: 560px;
+    padding: clamp(24px, 5vw, 40px);
+    background-color: white;
+    border: 1px solid #d7dfd6;
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgb(32 56 44 / 8%);
+}
+
+/* Title and header photo */
+.intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #d7dfd6;
+}
+
+h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 6vw, 48px);
+    line-height: 1.1;
+}
+
+h1 span {
+    display: block;
+    color: #3e6950;
+}
+
+.intro img {
+    width: 28%;
+    height: auto;
+    border-radius: 12px;
+}
+
+/* Photo upload form */
+form {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+label {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.hint {
+    margin: 0;
+    color: #506156;
+}
+
+input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    background-color: #f5f8f3;
+    border: 1px dashed #829986;
+    border-radius: 8px;
+}
+
+/* Preview of the photo selected by the user */
+#photo-preview {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+    object-fit: contain;
+    background-color: #f5f8f3;
+    border-radius: 10px;
+}
+
+#photo-preview[hidden] {
+    display: none;
+}
+
+/* Predict button */
+button {
+    padding: 13px;
+    background-color: #235139;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #173e2a;
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+:focus-visible {
+    outline: 3px solid #986918;
+    outline-offset: 3px;
+}
+
+/* Prediction and error messages */
+.result,
+.error {
+    margin: 20px 0 0;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.result {
+    background-color: #e7f3e9;
+    border-left: 4px solid #39764b;
+}
+
+.result p {
+    margin: 0;
+}
+
+.result .animal {
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.error {
+    background-color: #fff0ed;
+    color: #872d23;
+}

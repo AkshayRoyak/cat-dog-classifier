@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cat vs Dog Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <main class="classifier">
+        <header class="intro">
+            <h1>Cat vs Dog <span>Classifier</span></h1>
+            <img src="{{ url_for('static', filename='cat-dog.jpg') }}" alt="" width="242" height="148">
+        </header>
+
+        <form id="upload-form" action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
+            <label for="photo">Choose a photo</label>
+            <p id="photo-hint" class="hint">
+                Use a JPG or PNG showing one cat or one dog.
+            </p>
+
+            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png" aria-describedby="photo-hint"
+                required>
+
+            <img id="photo-preview" alt="Selected photo" hidden>
+
+            <button type="submit">Predict</button>
+        </form>
+
+        <div id="feedback" aria-live="polite">
+            {% if prediction %}
+            <section class="result" aria-label="Prediction result">
+                <p>Prediction for {{ filename }}</p>
+                <p class="animal">{{ prediction }}</p>
+            </section>
+            {% endif %}
+
+            {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
+        </div>
+    </main>
+
+    <script>
+        const form = document.getElementById("upload-form");
+        const photo = document.getElementById("photo");
+        const preview = document.getElementById("photo-preview");
+        const feedback = document.getElementById("feedback");
+        const button = form.querySelector("button");
+        let previewUrl;
+
+        // Show the selected photo and clear the previous prediction.
+        photo.addEventListener("change", () => {
+            feedback.replaceChildren();
+            preview.hidden = true;
+            preview.removeAttribute("src");
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = undefined;
+            }
+
+            const file = photo.files[0];
+            if (file) {
+                previewUrl = URL.createObjectURL(file);
+                preview.alt = "Selected photo: " + file.name;
+                preview.src = previewUrl;
+                preview.hidden = false;
+            }
+        });
+
+        preview.addEventListener("error", () => {
+            preview.hidden = true;
+        });
+
+        // Ask Flask for the prediction while keeping the photo on screen.
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (button.disabled) return;
+
+            const upload = new FormData(form);
+            photo.disabled = true;
+            button.disabled = true;
+            button.textContent = "Predicting…";
+            feedback.replaceChildren();
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: upload
+                });
+
+                const html = await response.text();
+                const page = new DOMParser().parseFromString(html, "text/html");
+                const message = page.querySelector("#feedback .result, #feedback .error");
+
+                if (!message) {
+                    throw new Error("Missing prediction response");
+                }
+
+                feedback.replaceChildren(message);
+            } catch {
+                const error = document.createElement("p");
+                error.className = "error";
+                error.setAttribute("role", "alert");
+                error.textContent = "Could not get a prediction. Check that Flask is running and try again.";
+                feedback.replaceChildren(error);
+            } finally {
+                photo.disabled = false;
+                button.disabled = false;
+                button.textContent = "Predict";
+            }
+        });
+    </script>
+</body>
+
+</html>
